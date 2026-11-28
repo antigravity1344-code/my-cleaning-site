@@ -12,11 +12,15 @@ import { ChoiceCard } from './ChoiceCard';
 import { isPakshoConfigured } from '../services/pakshoApi';
 import { QUOTE_PENDING_TEXT, quoteErrorText, usePakshoQuote } from '../services/usePakshoQuote';
 
+import { StaircaseWebForm } from './StaircaseWebForm';
+import { buildingOptions, DEFAULT_RATES, calculateStaircase } from '../pricing/staircase';
+
 interface CostCalculatorProps {
   onProceedToBooking: (calcData: {
     serviceId: ServiceType;
     hours: number;
     squareMeters: number;
+    building?: Record<string, string | number | boolean>;
     roomsCount: number;
     selectedAddons: string[];
     hasDetergentPackage: boolean;
@@ -28,6 +32,9 @@ export const CostCalculator: React.FC<CostCalculatorProps> = ({
   onProceedToBooking
 }) => {
   const [serviceId, setServiceId] = useState<ServiceType>('home-standard');
+  const [building, setBuilding] = useState(buildingOptions);
+  const changeBuilding = (key: string, value: string | number | boolean) => setBuilding(old => ({ ...old, [key]: value }));
+  const isStairs = serviceId === 'building-staircase';
   const [squareMeters, setSquareMeters] = useState<number>(95);
   const [roomsCount, setRoomsCount] = useState<number>(2);
   const [bathroomsCount, setBathroomsCount] = useState<number>(1);
@@ -48,18 +55,20 @@ export const CostCalculator: React.FC<CostCalculatorProps> = ({
   );
 
   const pakshoMode = isPakshoConfigured();
-  const serverPrice = usePakshoQuote(pakshoMode && hasSelection, serviceId, recommendedHours);
+  const serverPrice = usePakshoQuote(pakshoMode && hasSelection, serviceId, recommendedHours, false, undefined, undefined, pakshoMode && hasSelection, building);
+  const stairRates = pakshoMode ? serverPrice.stairRates : DEFAULT_RATES;
+  const stairPreview = isStairs && stairRates ? calculateStaircase(stairRates, building) : null;
   const calculation = useMemo(
-    () => pakshoMode ? null :
+    () => pakshoMode || isStairs ? null :
       calculatePrice({
         serviceId,
         hours: recommendedHours,
         addonIds: selectedAddons,
         hasDetergentPackage,
       }),
-    [pakshoMode, serviceId, recommendedHours, selectedAddons, hasDetergentPackage],
+    [pakshoMode, isStairs, serviceId, recommendedHours, selectedAddons, hasDetergentPackage],
   );
-  const total = serverPrice.quote?.total ?? calculation?.total;
+  const total = serverPrice.quote?.total ?? stairPreview?.total ?? calculation?.total;
 
   const handleBook = () => {
     // فقط ورودی‌های خام منتقل می‌شوند. مبلغ در فرم رزرو با همان موتور مشترک
@@ -67,6 +76,7 @@ export const CostCalculator: React.FC<CostCalculatorProps> = ({
     onProceedToBooking({
       serviceId,
       hours: recommendedHours,
+      ...(isStairs ? { building } : {}),
       squareMeters,
       roomsCount,
       selectedAddons,
@@ -128,6 +138,7 @@ export const CostCalculator: React.FC<CostCalculatorProps> = ({
               </div>
             </div>
 
+            {isStairs ? <StaircaseWebForm confirmedTotal={serverPrice.quote?.total} rates={stairRates} values={building} change={changeBuilding} /> : <>
             {/* Square meters Slider */}
             <div>
               <div className="flex items-center justify-between text-xs font-bold text-slate-700 mb-2">
@@ -207,6 +218,7 @@ export const CostCalculator: React.FC<CostCalculatorProps> = ({
               </div>
             </div>
 
+            </>}
             {/* Cleaner Gender */}
             <div>
               <span id={`${fieldId}-gender`} className="block text-xs font-bold text-slate-700 mb-2">
@@ -265,12 +277,12 @@ export const CostCalculator: React.FC<CostCalculatorProps> = ({
                   <span className="font-bold text-white">{currentService.title}</span>
                 </div>
                 
-                <div className="flex justify-between items-center py-1 border-b border-slate-800/60">
-                  <span>مدت زمان تخمینی پیشنهادی:</span>
+                {!isStairs && <div className="flex justify-between items-center py-1 border-b border-slate-800/60">
+                  <span>مدت زمان تخمینی پیشنهادی</span>
                   <span className="font-bold font-mono text-emerald-400 bg-emerald-950/80 px-2 py-0.5 rounded border border-emerald-800">
                     {recommendedHours} ساعت کاری
                   </span>
-                </div>
+                </div>}
 
                 {calculation && <div className="flex justify-between items-center py-1 border-b border-slate-800/60">
                   <span>هزینه پایه زمان ({recommendedHours} ساعت):</span>

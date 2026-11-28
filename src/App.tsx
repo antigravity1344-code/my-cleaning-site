@@ -44,6 +44,7 @@ function PakshoAppContent() {
     cleanerGender: CleanerGender;
     hours: number;
     squareMeters?: number;
+    building?: Record<string, string | number | boolean>;
     roomsCount?: number;
     selectedAddons?: string[];
     hasDetergentPackage?: boolean;
@@ -94,6 +95,7 @@ function PakshoAppContent() {
   // تضمین ریاضی برای همه ورودی‌های ممکن نیست. عدد محاسبه‌شده در مرورگر در هر حال
   // مبنای پرداخت نیست.
   const handleProceedFromCalculator = (calcData: {
+    building?: Record<string, string | number | boolean>;
     serviceId: ServiceType;
     hours: number;
     squareMeters: number;
@@ -106,6 +108,7 @@ function PakshoAppContent() {
       serviceId: calcData.serviceId,
       hours: calcData.hours,
       squareMeters: calcData.squareMeters,
+      building: calcData.building,
       roomsCount: calcData.roomsCount,
       selectedAddons: calcData.selectedAddons,
       hasDetergentPackage: calcData.hasDetergentPackage,
@@ -305,7 +308,7 @@ function bookingOrderFromPublicTrack(summary: PublicOrderSummary): BookingOrder 
     hours: 0,
     selectedAddons: [],
     hasDetergentPackage: false,
-    date: summary.date || '',
+    date: summary.dateLabel ?? summary.date ?? '',
     timeSlot: summary.time || '',
     cityName: summary.area || '',
     district: '',

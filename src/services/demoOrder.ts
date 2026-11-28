@@ -25,6 +25,7 @@ export interface DemoOrderFormInput {
   cleanerGender: CleanerGender;
   hours: number;
   squareMeters?: number;
+  building?: Record<string, string | number | boolean>;
   roomsCount?: number;
   selectedAddons: string[];
   hasDetergentPackage: boolean;
@@ -107,6 +108,7 @@ export const buildDemoOrderPayload = (input: DemoOrderFormInput): CreateOrderDTO
     requestedCleanerName: input.requestedCleanerName,
     hours: input.hours,
     squareMeters: input.squareMeters,
+    ...(input.building ? { building: input.building } : {}),
     roomsCount: input.roomsCount,
     selectedAddons: input.selectedAddons,
     hasDetergentPackage: input.hasDetergentPackage,

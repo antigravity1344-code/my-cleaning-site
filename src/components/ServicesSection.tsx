@@ -130,7 +130,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
                     </div>
                     <div className="text-left text-xs text-slate-500 flex items-center gap-1">
                       <Clock className="w-3.5 h-3.5 text-slate-400" />
-                      <span>حداقل {service.minHours} ساعت</span>
+                      <span>{service.id === 'building-staircase' ? 'طبق مشخصات ساختمان' : 'حداقل ' + service.minHours + ' ساعت'}</span>
                     </div>
                   </div>
 
@@ -240,7 +240,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
                   <span className="block text-xs text-slate-500">قیمت پس از انتخاب جزئیات نمایش داده می‌شود</span>
                 </div>
                 <div className="text-left text-xs text-slate-600">
-                  <span className="block">حداقل زمان: {selectedServiceDetail.minHours} ساعت</span>
+                  <span className="block">{selectedServiceDetail.id === 'building-staircase' ? 'تعرفه بر اساس مشخصات ساختمان' : 'حداقل زمان: ' + selectedServiceDetail.minHours + ' ساعت'}</span>
                   <span className="text-slate-500 font-bold">{DEMO_MODE ? 'برآورد آزمایشی' : 'قیمت از سرور پاکشو'}</span>
                 </div>
               </div>

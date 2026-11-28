@@ -90,8 +90,8 @@ export const Header: React.FC<HeaderProps> = ({
     <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-xs transition-all">
       {/* Top Banner Notice */}
       <div className="bg-gradient-to-r from-emerald-600 to-teal-700 text-white text-xs md:text-sm py-1.5 px-4 font-medium">
-        <div className="max-w-7xl mx-auto flex items-center justify-between">
-          <div className="flex items-center gap-2">
+        <div className="max-w-7xl mx-auto flex items-center justify-center text-center md:justify-between md:text-start">
+          <div className="flex min-w-0 flex-wrap items-center justify-center gap-x-2 gap-y-1 md:justify-start">
             {VERIFIED_TRUST_CLAIMS_AVAILABLE ? (
             <span className="inline-flex items-center justify-center bg-emerald-500/30 px-2 py-0.5 rounded-full text-[11px] font-bold">
               تخفیف ویژه
@@ -109,7 +109,7 @@ export const Header: React.FC<HeaderProps> = ({
               <span>درخواست از همین سایت ثبت می‌شود؛ هماهنگی نهایی تلفنی است.</span>
             )}
           </div>
-          <div className="flex items-center gap-3 text-xs text-emerald-100">
+          <div className="hidden items-center gap-3 text-xs text-emerald-100 md:flex">
             {VERIFIED_TRUST_CLAIMS_AVAILABLE ? (
             <span className="hidden md:flex items-center gap-1">
               <ShieldCheck className="w-3.5 h-3.5 text-emerald-300" />
@@ -140,18 +140,16 @@ export const Header: React.FC<HeaderProps> = ({
           
           {/* Logo & Brand */}
           <div className="flex items-center gap-8">
-            <a href="#" className="flex items-center gap-3 group">
+            <a href="#" className="group inline-grid grid-cols-[auto_1fr] items-center gap-x-3">
               <div className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-emerald-600 to-teal-500 flex items-center justify-center text-white shadow-md shadow-emerald-500/20 group-hover:scale-105 transition-transform">
                 <Sparkles className="w-6 h-6 animate-pulse" />
               </div>
-              <div className="flex flex-col">
-                <span className="text-2xl font-black tracking-tight text-slate-800 flex items-center gap-1">
-                  پاک‌<span className="text-emerald-600">شو</span>
-                </span>
-                <span className="text-[11px] text-slate-500 font-medium">
-                  سامانه هوشمند خدمات نظافت
-                </span>
-              </div>
+              <span className="self-center whitespace-nowrap text-2xl font-black leading-none tracking-tight text-slate-800">
+                پاک‌<span className="text-emerald-600">شو</span>
+              </span>
+              <span className="col-start-2 whitespace-nowrap text-[11px] font-medium text-slate-500">
+                سامانه هوشمند خدمات
+              </span>
             </a>
 
             {/* Desktop Nav Items */}

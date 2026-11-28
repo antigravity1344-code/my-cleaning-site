@@ -9,7 +9,8 @@ import { CreateOrderDTO } from '../services/orderService.types';
 import { calculatePrice, validatePromoCode } from '../pricing/pricingEngine';
 import { buildDemoOrderPayload } from '../services/demoOrder';
 import { toLatinDigits } from '../services/pii';
-import { validateOrderContact, normalizeIranMobile } from '../validation/orderContactValidation';
+import { bookingDates } from '../services/bookingDates';
+import { normalizeIranMobile, validateOrderContact } from '../validation/orderContactValidation';
 import {
   isPakshoConfigured,
   sendOtp,
@@ -28,12 +29,11 @@ import { DEMO_COPY, ONLINE_PAYMENT_AVAILABLE, CLEANER_ASSIGNMENT_AVAILABLE } fro
 import { useDialogA11y } from '../hooks/useDialogA11y';
 import { ChoiceCard } from './ChoiceCard';
 
-/** بازه‌های زمانی قابل انتخاب در فرم آزمایشی رزرو. */
-const TIME_SLOTS = [
-  '۰۸:۳۰ الی ۱۲:۳۰ (صبح زود)',
-  '۱۲:۳۰ الی ۱۶:۳۰ (ظهر و بعدازظهر)',
-  '۱۶:۳۰ الی ۲۰:۳۰ (عصر و غروب)',
-];
+/** ساعت شروع کار در قالب ۲۴ساعته. */
+const TIME_SLOTS = ['۰۸:۳۰', '۱۲:۳۰', '۱۶:۳۰'];
+
+import { StaircaseWebForm } from './StaircaseWebForm';
+import { buildingOptions, DEFAULT_RATES, calculateStaircase, RATE_LABELS } from '../pricing/staircase';
 
 interface BookingModalProps {
   isOpen: boolean;
@@ -44,6 +44,7 @@ interface BookingModalProps {
     cleanerGender: CleanerGender;
     hours: number;
     squareMeters?: number;
+    building?: Record<string, string | number | boolean>;
     roomsCount?: number;
     selectedAddons?: string[];
     hasDetergentPackage?: boolean;
@@ -68,6 +69,9 @@ export const BookingModal: React.FC<BookingModalProps> = ({
   const [serviceId, setServiceId] = useState<ServiceType>(initialServiceId);
   const [cleanerGender, setCleanerGender] = useState<CleanerGender>('no-pref');
   const [hours, setHours] = useState<number>(4);
+  const [building, setBuilding] = useState(buildingOptions);
+  const changeBuilding = (key: string, value: string | number | boolean) => setBuilding(old => ({ ...old, [key]: value }));
+  const isStairs = serviceId === 'building-staircase';
   const [sofaMattresses, setSofaMattresses] = useState<number>(1);
   const [sofaSeat, setSofaSeat] = useState<SofaSeat>('7');
   const [squareMeters, setSquareMeters] = useState<number>(90);
@@ -76,9 +80,8 @@ export const BookingModal: React.FC<BookingModalProps> = ({
   const [hasDetergentPackage, setHasDetergentPackage] = useState<boolean>(true);
 
   // Date & Time & Cleaner
-  const [selectedDate, setSelectedDate] = useState<string>('امروز');
-  // پیش‌فرض باید یکی از گزینه‌های واقعی فرم باشد؛ مقدار قبلی (۰۹:۰۰ الی ۱۳:۰۰) در فهرست
-  // نبود، پس هیچ گزینه‌ای انتخاب‌شده دیده نمی‌شد ولی همان مقدارِ نامرئی ثبت می‌شد.
+  const [dates, setDates] = useState(() => bookingDates());
+  const [selectedDate, setSelectedDate] = useState(dates[0].id);
   const [selectedTimeSlot, setSelectedTimeSlot] = useState<string>(TIME_SLOTS[0]);
   const [selectedCleanerId, setSelectedCleanerId] = useState<string>('auto');
 
@@ -119,6 +122,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
   // Reset & Hydrate States
   useEffect(() => {
     if (isOpen) {
+      setBuilding(buildingOptions(initialParams?.building));
       if (initialParams) {
         if (initialParams.serviceId) setServiceId(initialParams.serviceId);
         if (initialParams.cleanerGender) setCleanerGender(initialParams.cleanerGender);
@@ -155,7 +159,9 @@ export const BookingModal: React.FC<BookingModalProps> = ({
       setRoomsCount(2);
       setSelectedAddons([]);
       setHasDetergentPackage(true);
-      setSelectedDate('امروز');
+      const nextDates = bookingDates();
+      setDates(nextDates);
+      setSelectedDate(nextDates[0].id);
       setSelectedTimeSlot(TIME_SLOTS[0]);
       setSelectedCleanerId('auto');
       setAddress('');
@@ -190,26 +196,27 @@ export const BookingModal: React.FC<BookingModalProps> = ({
         serviceId,
         hours,
         addonIds: [],
-        hasDetergentPackage: false,
+        hasDetergentPackage: isStairs && building.detergent === true,
+        ...(isStairs ? { building } : {}),
       }),
-    [serviceId, hours],
+    [serviceId, hours, isStairs, building],
   );
 
   const pakshoMode = isPakshoConfigured();
   const extrasOn = pakshoMode && siteFlags.siteExtras;
-  // کلید سراسری سایت؛ فقط یعنی قابلیت پکیج شوینده روشن است، نه اینکه خدمت فعلی قیمت دارد.
-  const detergentFeatureOn = extrasOn && siteFlags.detergentPackage;
-  const detergentOn = detergentFeatureOn && hasDetergentPackage;
+  const detergentOn = pakshoMode && siteFlags.detergentPackage && hasDetergentPackage;
   const quoteDiscount = extrasOn && appliedPromoCode ? appliedPromoCode : undefined;
   const isSofa = pakshoServiceId(serviceId) === SOFA_PAKSHO_SERVICE_ID;
   const sofaForm: SofaFormValues | undefined = isSofa ? { mattresses: sofaMattresses, seatSize: sofaSeat } : undefined;
-  const quoteState = usePakshoQuote(isOpen && pakshoMode, serviceId, hours, detergentOn, quoteDiscount, sofaForm, isOpen && pakshoMode && currentStep >= 2);
-  // چک‌باکس فقط وقتی نشان داده می‌شود که هم کلید سراسری روشن باشد و هم مدیر برای همین خدمت قیمتی ثبت کرده باشد.
-  const detergentAvailable = detergentFeatureOn && quoteState.detergentAvailable;
+  const quoteState = usePakshoQuote(isOpen && pakshoMode, serviceId, hours, detergentOn, quoteDiscount, sofaForm, isOpen && pakshoMode && (isStairs || currentStep >= 2), building);
+  const detergentAvailable = pakshoMode && siteFlags.detergentPackage && quoteState.detergentBookable;
   const serverQuote = quoteState.quote;
   const quoteError = quoteState.availabilityMessage || (quoteState.error ? quoteErrorText(quoteState.error) : '');
-  const baseServicePrice = pakshoMode ? (serverQuote?.subtotal ?? 0) : pricing.serviceBase;
-  const totalPrice = pakshoMode ? (serverQuote?.total ?? 0) : pricing.serviceBase;
+  const stairRates = pakshoMode ? quoteState.stairRates : DEFAULT_RATES;
+  const stairPreview = isStairs && stairRates ? calculateStaircase(stairRates, building) : null;
+  const lines = serverQuote?.surcharges ?? (!pakshoMode && stairPreview ? stairPreview.lines : []);
+  const baseServicePrice = pakshoMode ? (serverQuote?.subtotal ?? 0) - lines.reduce((sum, line) => sum + line.amount, 0) : stairPreview?.base ?? pricing.serviceBase;
+  const totalPrice = pakshoMode ? (serverQuote?.total ?? 0) : stairPreview?.total ?? pricing.serviceBase;
 
   // کلیدهای سایت: یک بار وقتی مودال باز است و مشتری در حالت پاکشو است.
   useEffect(() => {
@@ -285,6 +292,10 @@ export const BookingModal: React.FC<BookingModalProps> = ({
   };
 
   const handleNextStep = () => {
+    if (currentStep === 1 && isStairs && !stairPreview) {
+      setFormError('تعرفه و تعدادهای ساختمان را بررسی کنید.');
+      return;
+    }
     if (currentStep === 3 && !validateStep3()) return;
     setFormError('');
     setCurrentStep(prev => prev + 1);
@@ -292,8 +303,6 @@ export const BookingModal: React.FC<BookingModalProps> = ({
 
   // ثبت سفارش در سرور پاکشو: مرحلهٔ اول کد پیامکی می‌فرستد، مرحلهٔ دوم کد را تأیید و سفارش را ثبت می‌کند.
   const submitToPaksho = async (orderPayload: CreateOrderDTO): Promise<BookingOrder> => {
-    // شماره تا اینجا توسط validateStep3/validateOrderContact معتبر شمرده شده، پس normalize باید موفق باشد؛
-    // fallback فقط برای ایمنی در برابر تغییر مسیر غیرمنتظره است.
     const phone = normalizeIranMobile(customerPhone) ?? toLatinDigits(customerPhone.trim());
     let token = customerToken;
     if (!token) {
@@ -363,6 +372,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
     // نه متخصصی انتخاب می‌شود، نه شماره تماسی ساخته می‌شود.
     const requestedCleaner = CLEANERS_LIST.find(c => c.id === selectedCleanerId);
 
+    const day = dates.find(item => item.id === selectedDate);
     const orderPayload: CreateOrderDTO = buildDemoOrderPayload({
       serviceId,
       serviceTitle: currentService.title,
@@ -371,8 +381,9 @@ export const BookingModal: React.FC<BookingModalProps> = ({
       squareMeters,
       roomsCount,
       selectedAddons,
-      hasDetergentPackage,
-      date: selectedDate,
+      hasDetergentPackage: isStairs ? building.detergent === true : hasDetergentPackage,
+      ...(isStairs ? { building } : {}),
+      date: day ? day.weekday + ' ' + day.date : '',
       timeSlot: selectedTimeSlot,
       cityName,
       district,
@@ -481,7 +492,15 @@ export const BookingModal: React.FC<BookingModalProps> = ({
           </div>
         )}
         <DemoInlineNotice text={DEMO_COPY.notificationsNotice} className="max-w-md mx-auto text-right" />
-        <div className="pt-2">
+        <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+          {pakshoMode && (
+            <a
+              href={'/track/' + encodeURIComponent(createdOrder.trackingCode)}
+              className="inline-flex items-center rounded-xl bg-emerald-700 px-6 py-3 text-sm font-bold text-white hover:bg-emerald-800"
+            >
+              پیگیری همین سفارش
+            </a>
+          )}
           <button
             type="button"
             onClick={onClose}
@@ -522,7 +541,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
           ))}
         </div>
       </div>
-      {isSofa ? (
+      {isStairs ? <StaircaseWebForm confirmedTotal={serverQuote?.total} rates={stairRates} values={building} change={changeBuilding} /> : isSofa ? (
         quoteState.pricingMode ? (
           <div className="space-y-3">
             <div>
@@ -603,7 +622,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
           ))}
         </div>
       </div>
-      {detergentAvailable && (
+      {!isStairs && detergentAvailable && (
         <ChoiceCard
           type="checkbox"
           checked={hasDetergentPackage}
@@ -619,13 +638,6 @@ export const BookingModal: React.FC<BookingModalProps> = ({
   );
 
   const renderStep2 = () => {
-    const dates = [
-      { id: 'امروز', label: 'امروز', sub: 'انتخاب شما' },
-      { id: 'فردا', label: 'فردا', sub: 'انتخاب شما' },
-      { id: 'پس‌فردا', label: 'پس‌فردا', sub: 'انتخاب شما' },
-      { id: '۳ روز بعد', label: '۳ روز بعد', sub: 'انتخاب شما' },
-      { id: 'هفته آینده', label: 'پایان هفته', sub: 'انتخاب شما' }
-    ];
     return (
       <div className="space-y-6">
         <div>
@@ -642,14 +654,14 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                   selectedDate === d.id ? 'bg-emerald-50 border-emerald-600 shadow-xs' : 'bg-white border-slate-200 hover:bg-slate-50'
                 }`}
               >
-                <span className={`text-xs font-bold block ${selectedDate === d.id ? 'text-emerald-900' : 'text-slate-800'}`}>{d.label}</span>
-                <span className="text-[10px] text-slate-500 mt-0.5 block">{d.sub}</span>
+                <span className={`text-xs font-bold block ${selectedDate === d.id ? 'text-emerald-900' : 'text-slate-800'}`}>{d.weekday}</span>
+                <span className="text-[10px] text-slate-500 mt-0.5 block">{d.date}</span>
               </ChoiceCard>
             ))}
           </div>
         </div>
         <div>
-          <span id={`${fieldId}-slot`} className="block text-xs font-bold text-slate-700 mb-2">بازه زمانی شروع کار:</span>
+          <span id={`${fieldId}-slot`} className="block text-xs font-bold text-slate-700 mb-2">ساعت شروع کار</span>
           <div role="radiogroup" aria-labelledby={`${fieldId}-slot`} className="space-y-2">
             {TIME_SLOTS.map((slot) => (
               <ChoiceCard
@@ -832,16 +844,17 @@ export const BookingModal: React.FC<BookingModalProps> = ({
         </div>
         <div className="space-y-2 text-xs text-slate-700">
           <div className="flex justify-between">
-            <span>{isSofa ? `${currentService.title} (${sofaMattresses.toLocaleString('fa-IR')} عدد):` : `${currentService.title} (${hours} ساعت):`}</span>
+            <span>{isStairs ? currentService.title : isSofa ? `${currentService.title} (${sofaMattresses.toLocaleString('fa-IR')} عدد):` : `${currentService.title} (${hours} ساعت):`}</span>
             <span className="font-mono">{pakshoMode && !serverQuote ? '—' : `${baseServicePrice.toLocaleString('fa-IR')} ت`}</span>
           </div>
 
-          {pakshoMode && serverQuote?.surcharges.map((line) => (
+          {lines.map((line) => (
             <div key={`s-${line.id}`} className="flex justify-between text-amber-800">
-              <span>هزینه جانبی:</span>
+              <span>{isStairs && Object.prototype.hasOwnProperty.call(RATE_LABELS, line.id) ? RATE_LABELS[line.id as keyof typeof RATE_LABELS] : 'هزینه جانبی'}</span>
               <span className="font-mono">+{line.amount.toLocaleString('fa-IR')} ت</span>
             </div>
           ))}
+          {!!serverQuote?.extraHourlyRate && <p className="text-xs text-slate-600">هر ساعت اضافه با تأیید شما: {serverQuote.extraHourlyRate.toLocaleString('fa-IR')} {serverQuote.currencyUnit === 'toman' ? 'تومان' : serverQuote.currencyUnit}</p>}
           {pakshoMode && serverQuote?.discounts.map((line) => (
             <div key={`d-${line.id}`} className="flex justify-between text-emerald-600 font-bold border-t border-slate-200 pt-2">
               <span>{line.id.startsWith('promo:') ? 'کد تخفیف' : 'تخفیف تعرفه'}:</span>

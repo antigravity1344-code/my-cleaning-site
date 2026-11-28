@@ -13,6 +13,7 @@ import { ServiceType, CleanerGender } from '../types';
 import { DemoInlineNotice, ProvisionalPriceNote } from './DemoNotice';
 import { DEMO_COPY, DEMO_MODE, VERIFIED_TRUST_CLAIMS_AVAILABLE } from '../config/capabilities';
 import { ChoiceCard } from './ChoiceCard';
+import { scrollToSection } from '../utils/scrollToSection';
 
 interface HeroProps {
   onStartBookingWithParams: (params: {
@@ -48,33 +49,46 @@ export const Hero: React.FC<HeroProps> = ({
   };
 
   return (
-    <section className="relative overflow-hidden bg-gradient-to-b from-emerald-900/5 via-teal-900/5 to-slate-50 pt-8 pb-16 lg:pt-14 lg:pb-24">
+    <section className="relative overflow-hidden bg-gradient-to-b from-emerald-900/5 via-teal-900/5 to-slate-50 pt-6 pb-10 sm:pt-8 sm:pb-16 lg:pt-14 lg:pb-24">
       {/* Decorative background blurs */}
       <div className="absolute top-0 right-1/4 -z-10 w-96 h-96 bg-emerald-300/20 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute bottom-10 left-10 -z-10 w-80 h-80 bg-teal-300/20 rounded-full blur-3xl pointer-events-none" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+        <div className="grid grid-cols-1 items-center gap-7 sm:gap-9 lg:grid-cols-12 lg:gap-12">
           
           {/* Left Column: Value Proposition & Highlights */}
-          <div className="lg:col-span-7 space-y-6">
+          <div className="min-w-0 space-y-4 text-center sm:space-y-6 lg:col-span-7 lg:text-start">
             
             {/* Trust Pill */}
-            <div className="inline-flex items-center gap-2 bg-emerald-100/80 border border-emerald-200 px-3.5 py-1.5 rounded-full text-emerald-900 text-xs sm:text-sm font-bold shadow-xs">
-              <Sparkles className="w-4 h-4 text-emerald-600 animate-spin" />
+            <div className="inline-flex max-w-full items-center justify-center gap-2 bg-emerald-100/80 border border-emerald-200 px-3.5 py-1.5 rounded-full text-emerald-900 text-xs sm:text-sm font-bold shadow-xs">
+              <Sparkles className="size-4 shrink-0 text-emerald-600 animate-spin" />
               <span>{DEMO_MODE ? 'نسخه آزمایشی سامانه خدمات نظافت منزل و محل کار' : 'سامانه خدمات نظافت منزل و محل کار'}</span>
             </div>
 
             {/* Main Headline */}
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-slate-900 leading-[1.25] tracking-tight">
-              آشنایی با خدمات نظافت،{' '}
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-700">
-                {DEMO_MODE ? 'فرآیند درخواست نظافت را آزمایش کنید' : 'از همین‌جا درخواست بدهید'}
+            <h1 className="text-[clamp(1.25rem,5.6vw,1.75rem)] text-balance font-black leading-[1.4] text-slate-900 sm:text-3xl lg:text-4xl">
+              <span className="block">آشنایی با خدمات نظافت</span>
+              <span className="block text-emerald-700">
+                از{' '}
+                <a
+                  href="#services"
+                  aria-label="همین‌جا، مشاهدهٔ خدمات"
+                  className="rounded-sm underline decoration-2 underline-offset-4 hover:text-emerald-900 focus-visible:outline-2 focus-visible:outline-offset-4"
+                  onClick={(event) => {
+                    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                    event.preventDefault();
+                    scrollToSection("services");
+                  }}
+                >
+                  همین‌جا
+                </a>
+                {' '}درخواست بدهید
               </span>
             </h1>
 
             {/* Sub-headline */}
-            <p className="text-slate-600 text-base sm:text-lg leading-relaxed max-w-2xl">
+            <p className="mx-auto max-w-2xl text-pretty text-sm leading-relaxed text-slate-600 sm:text-base lg:mx-0 lg:text-lg">
               {DEMO_MODE
                 ? 'این نسخه برای نمایش جریان رزرو ساخته شده است؛ هیچ درخواست واقعی ثبت نمی‌شود، متخصصی اعزام نمی‌شود و مبلغی دریافت نمی‌گردد. قیمت‌های نمایش‌داده‌شده پیشنهادی و آزمایشی هستند.'
                 : 'قیمت را سرور پاکشو حساب می‌کند. پس از ثبت، هماهنگی تلفنی است و تخصیص متخصص از پنل پاکشو انجام می‌شود.'}
@@ -83,7 +97,7 @@ export const Hero: React.FC<HeroProps> = ({
             <DemoInlineNotice text={DEMO_COPY.banner} />
 
             {/* Reassurance Grid */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-2">
+            <div className="grid grid-cols-1 gap-2 pt-2 text-start min-[400px]:grid-cols-2 sm:grid-cols-3 sm:gap-3">
               <div className="flex items-center gap-2.5 p-3 rounded-xl bg-white border border-slate-200/80 shadow-xs">
                 <div className="w-9 h-9 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
                   <ShieldCheck className="w-5 h-5" />
@@ -104,7 +118,7 @@ export const Hero: React.FC<HeroProps> = ({
                 </div>
               </div>
 
-              <div className="flex items-center gap-2.5 p-3 rounded-xl bg-white border border-slate-200/80 shadow-xs col-span-2 sm:col-span-1">
+              <div className="flex items-center gap-2.5 p-3 rounded-xl bg-white border border-slate-200/80 shadow-xs min-[400px]:col-span-2 sm:col-span-1">
                 <div className="w-9 h-9 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
                   <Clock className="w-5 h-5" />
                 </div>
@@ -116,10 +130,10 @@ export const Hero: React.FC<HeroProps> = ({
             </div>
 
             {/* Smart Consultant Banner */}
-            <div className="flex items-center justify-between p-4 rounded-2xl bg-gradient-to-r from-teal-800 to-slate-900 text-white shadow-md">
+            <div className="flex flex-col items-center justify-between gap-3 p-4 sm:flex-row sm:text-start rounded-2xl bg-gradient-to-r from-teal-800 to-slate-900 text-white shadow-md">
               <div className="space-y-1">
-                <p className="font-bold text-sm sm:text-base flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-amber-300" />
+                <p className="flex items-center justify-center gap-2 text-sm font-bold sm:justify-start sm:text-base">
+                  <Sparkles className="size-4 shrink-0 text-amber-300" />
                   نمی‌دانید به چند ساعت نظافت نیاز دارید؟
                 </p>
                 <p className="text-xs text-white/70">
@@ -128,7 +142,7 @@ export const Hero: React.FC<HeroProps> = ({
               </div>
               <button
                 onClick={onOpenAiConsultant}
-                className="shrink-0 mr-3 px-4 py-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold rounded-xl text-xs transition-all shadow-xs cursor-pointer active:scale-95"
+                className="shrink-0 px-4 py-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold rounded-xl text-xs transition-all shadow-xs cursor-pointer active:scale-95"
               >
                 مشاوره هوشمند
               </button>
@@ -139,11 +153,11 @@ export const Hero: React.FC<HeroProps> = ({
           </div>
 
           {/* Right Column: Interactive Quick Booking Widget */}
-          <div className="lg:col-span-5">
-            <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-xl border border-slate-200/80 relative">
+          <div className="min-w-0 lg:col-span-5">
+            <div className="bg-white rounded-3xl p-4 sm:p-8 shadow-xl border border-slate-200/80 relative">
               
               {/* Card Header */}
-              <div className="flex items-center justify-between pb-5 border-b border-slate-100">
+              <div className="flex items-center justify-between gap-3 pb-5 border-b border-slate-100">
                 <div>
                   <h3 className="text-xl font-black text-slate-900">
                     استعلام قیمت و رزرو فوری
@@ -152,7 +166,7 @@ export const Hero: React.FC<HeroProps> = ({
                     تخمین دقیق هزینه بدون نیاز به ثبت‌نام اولیه
                   </p>
                 </div>
-                <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold">
+                <div className="w-10 h-10 shrink-0 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold">
                   <Layers className="w-5 h-5" />
                 </div>
               </div>
@@ -234,7 +248,7 @@ export const Hero: React.FC<HeroProps> = ({
                 </div>
 
                 {/* Hours Slider / Selector */}
-                <div>
+                {currentServiceObj.id === 'building-staircase' ? <p className="text-xs text-slate-600">قیمت راه‌پله با مشخصات ساختمان در فرم رزرو محاسبه می‌شود.</p> : <div>
                   <div className="flex items-center justify-between text-xs font-bold text-slate-700 mb-1.5">
                     <span id={`${fieldId}-hours`}>مدت زمان مورد نیاز:</span>
                     <span aria-hidden="true" className="text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md font-mono text-sm">
@@ -257,7 +271,7 @@ export const Hero: React.FC<HeroProps> = ({
                     <span>۸ ساعت (یک روز کاری کامل)</span>
                     <span>۱۲ ساعت</span>
                   </div>
-                </div>
+                </div>}
 
                 {/* Price Display Box */}
                 <div className="p-4 rounded-2xl bg-gradient-to-br from-slate-900 to-slate-800 text-white flex items-center justify-between shadow-inner">

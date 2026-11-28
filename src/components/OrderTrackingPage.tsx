@@ -6,6 +6,7 @@ import {
   PAKSHO_TRACKING_CODE_PATTERN,
 } from '../services/trackingCodeFormat';
 import { parseTrackPath } from '../services/trackRoute';
+import { CustomerOrderActionsPanel } from './CustomerOrderActionsPanel';
 
 export { normalizeTrackingCode, PAKSHO_TRACKING_CODE_PATTERN as TRACKING_CODE_PATTERN };
 
@@ -44,7 +45,7 @@ export const OrderTrackingPage: React.FC<OrderTrackingPageProps> = ({ pathname }
   const lookup = useCallback(async (raw: string) => {
     const normalized = normalizeTrackingCode(raw);
     setCode(normalized);
-    setResult(null);
+    setResult(current => current?.trackingCode === normalized ? current : null);
     setError('');
     if (!isAcceptedTrackingCode(normalized)) {
       setError(INVALID_CODE_MESSAGE);
@@ -82,6 +83,10 @@ export const OrderTrackingPage: React.FC<OrderTrackingPageProps> = ({ pathname }
     autoLookupKey.current = parsed.raw;
     void lookup(parsed.raw);
   }, [configured, pathname, lookup]);
+
+  const applyPrivateStatus = useCallback((trackingCode: string, status: string) => {
+    setResult(current => current?.trackingCode === trackingCode && current.status !== status ? { ...current, status } : current);
+  }, []);
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -127,15 +132,16 @@ export const OrderTrackingPage: React.FC<OrderTrackingPageProps> = ({ pathname }
             <dd>{trackStatusLabel(result.status)}</dd>
             <dt>خدمت</dt>
             <dd>{result.serviceTitle}</dd>
-            <dt>تاریخ</dt>
-            <dd>{result.date ?? '—'}</dd>
-            <dt>ساعت</dt>
+            <dt>روز رزرو</dt>
+            <dd>{result.dateLabel ?? result.date ?? '—'}</dd>
+            <dt>بازهٔ رزروشده</dt>
             <dd>{result.time ?? '—'}</dd>
             <dt>منطقه</dt>
             <dd>{result.area ?? '—'}</dd>
           </dl>
         </section>
       )}
+      {result && <CustomerOrderActionsPanel key={result.trackingCode} code={result.trackingCode} onStatus={applyPrivateStatus} />}
       </div>
     </main>
   );

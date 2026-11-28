@@ -1,3 +1,4 @@
+import { DEFAULT_RATES, RATE_LABELS, calculateStaircase, buildingOptions } from './staircase';
 import type { AddonOption, ServiceItem, ServiceType } from '../types';
 import { SERVER_SIDE_PRICING_AVAILABLE } from '../config/capabilities';
 import { DEFAULT_PRICING_DATA, type PricingData } from './pricingData';
@@ -32,6 +33,7 @@ export const PROVISIONAL_PRICING_NOTE =
   'مبلغ پیشنهادی و آزمایشی است؛ مبلغ نهایی توسط سرور پاک‌شو محاسبه و تأیید می‌شود.';
 
 export interface PricingInput {
+  building?: Record<string, string | number | boolean>;
   serviceId: ServiceType;
   hours: number;
   addonIds: string[];
@@ -112,18 +114,21 @@ export const calculatePrice = (
 ): PriceBreakdown => {
   const service = findService(input.serviceId, data);
   const hours = Number.isFinite(input.hours) ? Math.max(1, Math.floor(input.hours)) : 1;
-  const hourlyRate = service.baseHourlyRate;
-  const serviceBase = hourlyRate * hours;
+  const stair = service.id === 'building-staircase'
+    ? calculateStaircase(DEFAULT_RATES, buildingOptions({ ...input.building, detergent: input.hasDetergentPackage })) : null;
+  const hourlyRate = stair ? 0 : service.baseHourlyRate;
+  const serviceBase = stair?.base ?? hourlyRate * hours;
 
   // حذف خدمات تکراری تا یک قلم دو بار محاسبه نشود.
   const uniqueAddonIds = Array.from(new Set(input.addonIds));
-  const addonLines: PriceLine[] = uniqueAddonIds
+  const addonLines: PriceLine[] = stair ? stair.lines.filter(line => line.id !== 'detergent')
+    .map(line => ({ ...line, title: RATE_LABELS[line.id] })) : uniqueAddonIds
     .map((addonId) => findAddon(addonId, data))
     .filter((addon): addon is AddonOption => Boolean(addon))
     .map((addon) => ({ id: addon.id, title: addon.title, amount: addon.price }));
   const addonsTotal = addonLines.reduce((sum, line) => sum + line.amount, 0);
 
-  const detergentCost = input.hasDetergentPackage ? data.detergentPackagePrice : 0;
+  const detergentCost = input.hasDetergentPackage ? (stair ? DEFAULT_RATES.detergent : data.detergentPackagePrice) : 0;
   const subtotal = serviceBase + addonsTotal + detergentCost;
 
   const rawDiscountLines: PriceLine[] = [];

@@ -17,6 +17,7 @@ import {
 } from './DemoNotice';
 import { DEMO_COPY, DEMO_MODE } from '../config/capabilities';
 import { LEGACY_DATA_NOTICE } from '../services/pii';
+import { isAcceptedTrackingCode } from '../services/trackingCodeFormat';
 import { useDialogA11y } from '../hooks/useDialogA11y';
 import { normalizeTrackingCode, trackStatusLabel, TRACK_STATUS_LABELS } from './OrderTrackingPage';
 
@@ -304,6 +305,15 @@ export const OrderTrackerModal: React.FC<OrderTrackerModalProps> = ({
                 ))}
               </div>
             </div>
+          )}
+
+          {onLookupByTrackingCode && selectedOrder && isAcceptedTrackingCode(normalizeTrackingCode(selectedOrder.trackingCode)) && (
+            <a
+              href={'/track/' + encodeURIComponent(normalizeTrackingCode(selectedOrder.trackingCode))}
+              className="block rounded-xl bg-emerald-700 px-4 py-3 text-center text-sm font-bold text-white hover:bg-emerald-800"
+            >
+              پیگیری و تأیید شروع یا پایان کار
+            </a>
           )}
 
           {selectedOrder?.isPublicSummary ? (

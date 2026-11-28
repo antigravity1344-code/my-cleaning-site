@@ -14,6 +14,7 @@ export interface CreateOrderDTO {
   requestedCleanerName?: string;
   hours: number;
   squareMeters?: number;
+  building?: Record<string, string | number | boolean>;
   roomsCount?: number;
   selectedAddons: string[];
   hasDetergentPackage: boolean;

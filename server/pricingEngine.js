@@ -37,6 +37,8 @@ const isPositiveInteger = (value) => Number.isInteger(value) && value > 0;
  * اعتبارسنجی و نرمال‌سازی ورودی خام یک پیش‌فاکتور/سفارش.
  * در صورت نامعتبر بودن، QuoteValidationError پرتاب می‌کند (نه اصلاح بی‌صدا).
  */
+import { buildingOptions, calculateStaircase, DEFAULT_RATES, RATE_LABELS } from '../src/pricing/staircase.js';
+
 export const validateQuoteInput = (rawInput) => {
   if (!rawInput || typeof rawInput !== 'object') {
     throw new QuoteValidationError('body', 'بدنهٔ درخواست نامعتبر است.');
@@ -83,6 +85,7 @@ export const validateQuoteInput = (rawInput) => {
   return {
     serviceId: service.id,
     hours,
+    ...(service.id === 'building-staircase' ? { building: buildingOptions({ ...rawInput.building, detergent: Boolean(hasDetergentPackage) }) } : {}),
     addonIds: Array.isArray(addonIds) ? Array.from(new Set(addonIds)) : [],
     hasDetergentPackage: Boolean(hasDetergentPackage),
     promoCode: normalizedPromoCode,
@@ -103,15 +106,17 @@ const calculateGlobalDiscount = (subtotal) => {
  */
 export const calculateServerPrice = (validatedInput) => {
   const service = findService(validatedInput.serviceId);
-  const hourlyRate = service.baseHourlyRate;
-  const serviceBase = hourlyRate * validatedInput.hours;
+  const stair = validatedInput.building ? calculateStaircase(DEFAULT_RATES, validatedInput.building) : null;
+  if (service.id === 'building-staircase' && !stair) throw new QuoteValidationError('building', 'مشخصات ساختمان نامعتبر است.');
+  const hourlyRate = stair ? 0 : service.baseHourlyRate;
+  const serviceBase = stair?.base ?? hourlyRate * validatedInput.hours;
 
-  const addonLines = validatedInput.addonIds
+  const addonLines = stair ? stair.lines.filter(line => line.id !== 'detergent').map(line => ({ ...line, title: RATE_LABELS[line.id] })) : validatedInput.addonIds
     .map((id) => findAddon(id))
     .map((addon) => ({ id: addon.id, title: addon.title, amount: addon.price }));
   const addonsTotal = addonLines.reduce((sum, line) => sum + line.amount, 0);
 
-  const detergentCost = validatedInput.hasDetergentPackage ? DETERGENT_PACKAGE_PRICE : 0;
+  const detergentCost = validatedInput.hasDetergentPackage ? (stair ? DEFAULT_RATES.detergent : DETERGENT_PACKAGE_PRICE) : 0;
   const subtotal = serviceBase + addonsTotal + detergentCost;
 
   const rawDiscountLines = [];

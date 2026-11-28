@@ -34,9 +34,10 @@ export function isPakshoConfigured(): boolean {
 }
 
 type RequestOptions = {
-  method?: 'GET' | 'POST';
+  method?: 'GET' | 'POST' | 'PUT';
   body?: unknown;
   token?: string;
+  signal?: AbortSignal;
 };
 
 async function call<T>(path: string, options: RequestOptions = {}): Promise<T> {
@@ -50,6 +51,7 @@ async function call<T>(path: string, options: RequestOptions = {}): Promise<T> {
   try {
     response = await fetch(`${API_BASE}${path}`, {
       method: options.method ?? 'GET',
+      signal: options.signal,
       headers,
       body: options.body === undefined ? undefined : JSON.stringify(options.body),
     });
@@ -85,6 +87,7 @@ export interface PakshoQuote {
   discounts: PakshoLine[];
   total: number;
   currencyUnit: string;
+  extraHourlyRate?: number;
   expiresAt: string;
 }
 
@@ -127,11 +130,12 @@ export function requestQuote(input: QuoteInput): Promise<PakshoQuote> {
 }
 
 export interface PricingRule {
+  staircaseRates?: import('../pricing/staircase').Rates;
   serviceId: string;
   model: 'hourly' | 'fixed' | 'count' | 'area';
   pricingMode?: 'units' | 'mattress_seat' | null;
   seatSizes?: string[] | null;
-  /** آیا مدیر برای همین خدمت قیمت افزودنی پکیج مواد شوینده ثبت کرده است (بدون افشای مبلغ). */
+  detergentBookable?: boolean;
   detergentAvailable?: boolean;
 }
 
@@ -205,11 +209,51 @@ export async function createOrder(token: string, input: PakshoOrderInput): Promi
   return data.order;
 }
 
+export type OrderAnswer = 'yes' | 'no';
+
+export interface CustomerOrderActions {
+  status: string;
+  startStatus: string | null;
+  agreedStartAt: string | null;
+  extension?: { canRequest: boolean; rate: number; total: number; version: string; lastStatus?: string | null; pending: { id: string; amount: number; total: number } | null } | null;
+  start: { kind: 'confirm_report' | 'ask_started'; eventId: string } | null;
+  completion: {
+    requestId: string;
+    status: 'pending' | 'disputed' | 'completed' | 'rejected';
+    mode: 'customer_confirmation' | 'worker_only';
+    actualHours: number | null;
+    finalAmount: number;
+  } | null;
+  currencyUnit: string | null;
+}
+
+function customerOrderPath(code: string) {
+  return '/api/orders/' + encodeURIComponent(code);
+}
+
+export async function getCustomerOrderActions(token: string, code: string, signal?: AbortSignal): Promise<CustomerOrderActions> {
+  const { details } = await call<{ details: CustomerOrderActions }>(customerOrderPath(code) + '/customer-actions', { token, signal });
+  return details;
+}
+
+export async function respondToCustomerStart(token: string, code: string, promptEventId: string, answer: OrderAnswer) {
+  await call(customerOrderPath(code) + '/start-response', { method: 'PUT', token, body: { promptEventId, answer } });
+}
+
+export async function respondToCustomerCompletion(token: string, code: string, requestId: string, answer: OrderAnswer) {
+  await call(customerOrderPath(code) + '/completion-response', { method: 'PUT', token, body: { requestId, answer } });
+}
+
+export async function requestCustomerExtension(token: string, code: string, version: string, expectedTotal: number) {
+  await call(customerOrderPath(code) + '/extension-request', { method: 'PUT', token, body: { version, expectedTotal } });
+}
+
 export interface PublicOrderSummary {
   trackingCode: string;
   status: string;
   serviceTitle: string;
   date: string | null;
+  dateLabel?: string | null;
   time: string | null;
   area: string | null;
   createdAt: string | null;

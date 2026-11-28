@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen, fireEvent } from '@testing-library/react';
+import { cleanup, render, screen, fireEvent, within } from '@testing-library/react';
 import { CostCalculator } from './CostCalculator';
 import { BookingModal } from './BookingModal';
 import type { ServiceType, CleanerGender } from '../types';
@@ -70,6 +70,26 @@ const goToInvoiceStep = (): void => {
 };
 
 describe('محاسبه‌گر → فرم رزرو: یکسان‌بودن مبلغ', () => {
+  it('مشخصات ساختمان، پک و مبلغ از محاسبه‌گر به فاکتور راه‌پله منتقل می‌شوند', () => {
+    const onProceed = vi.fn();
+    const calculator = render(<CostCalculator onProceedToBooking={onProceed} />);
+    fireEvent.click(screen.getByRole('radio', { name: /راه‌پله/ }));
+    fireEvent.change(screen.getByLabelText('تعداد واحد در هر طبقه'), { target: { value: '۴' } });
+    fireEvent.change(screen.getByLabelText('تعداد طبقات پارکینگ'), { target: { value: '۲' } });
+    fireEvent.click(within(screen.getByRole('group', { name: 'آسانسور دارد؟' })).getByRole('radio', { name: 'خیر' }));
+    fireEvent.click(screen.getByRole('checkbox', { name: /درخواست پک مواد شوینده/ }));
+    expect(readCalculatorTotal(calculator.container)).toBe(toPersianDigits(1564600));
+    expect(calculator.container.textContent).not.toMatch(/سرویس پایه|ساعت مازاد|ایاب‌وذهاب شبانه/);
+    fireEvent.click(screen.getByRole('button', { name: /ادامه در فرم آزمایشی رزرو/ }));
+    const transferred = onProceed.mock.calls[0][0];
+    calculator.unmount();
+    const booking = render(<BookingModal isOpen initialParams={transferred} onClose={() => undefined} onOrderCreated={() => undefined} />);
+    expect(screen.getByRole('checkbox', { name: /درخواست پک مواد شوینده/ }).hasAttribute('checked')).toBe(true);
+    goToInvoiceStep();
+    expect(readInvoiceTotal(booking.container)).toBe(toPersianDigits(1564600));
+    expect(screen.getByText('پک مواد شوینده و لوازم نظافت')).toBeTruthy();
+  });
+
   it('مبلغ نمایش‌داده‌شده در محاسبه‌گر با مبلغ فاکتور رزرو برابر است (حالت پیش‌فرض)', () => {
     const onProceed = vi.fn();
     const calculator = render(<CostCalculator onProceedToBooking={onProceed} />);

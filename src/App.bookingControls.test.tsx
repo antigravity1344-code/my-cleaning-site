@@ -103,16 +103,18 @@ describe('مرحله ۱ — نوع خدمت، ساعت، جنسیت، خدمات
     expect(within(dialog).queryByRole('checkbox', { name: /پکیج مواد شوینده/ })).toBeNull();
   });
 
-  it('روز، بازه‌ی زمانی و متخصص گروه‌های radio با نام هستند و انتخاب در هرکدام یکتاست', () => {
+  it('روز، ساعت شروع و متخصص گروه‌های radio با نام هستند و انتخاب در هرکدام یکتاست', () => {
     const dialog = openBooking();
     nextStep(dialog);
 
     const day = within(dialog).getByRole('radiogroup', { name: 'روز مراجعه نیروی خدماتی:' });
-    const slot = within(dialog).getByRole('radiogroup', { name: 'بازه زمانی شروع کار:' });
+    const slot = within(dialog).getByRole('radiogroup', { name: 'ساعت شروع کار' });
     const cleaner = within(dialog).getByRole('radiogroup', { name: 'انتخاب متخصص (فهرست نمونه):' });
 
     expect(within(day).getAllByRole('radio')).toHaveLength(5);
     expect(within(slot).getAllByRole('radio')).toHaveLength(3);
+    expect(within(slot).getByRole('radio', { name: '۰۸:۳۰' })).toBeTruthy();
+    expect(within(slot).getByRole('radio', { name: '۱۲:۳۰' })).toBeTruthy();
     expect(within(cleaner).getAllByRole('radio')).toHaveLength(4);
     expect(cleaner.getAttribute('aria-describedby')).toBeTruthy();
 
@@ -120,7 +122,7 @@ describe('مرحله ۱ — نوع خدمت، ساعت، جنسیت، خدمات
       expect(checkedIn(group)).toHaveLength(1);
     }
 
-    const evening = within(slot).getByRole('radio', { name: /عصر و غروب/ });
+    const evening = within(slot).getByRole('radio', { name: '۱۶:۳۰' });
     fireEvent.click(evening);
     expect(checkedIn(slot)).toEqual([evening]);
 
@@ -134,7 +136,7 @@ describe('بازه‌ی زمانی پیش‌فرض', () => {
   it('بازه‌ی پیش‌فرض یکی از گزینه‌های فرم است، انتخاب‌شده دیده می‌شود و همان در سفارش ثبت می‌شود', async () => {
     const dialog = openBooking();
     nextStep(dialog);
-    const slot = within(dialog).getByRole('radiogroup', { name: 'بازه زمانی شروع کار:' });
+    const slot = within(dialog).getByRole('radiogroup', { name: 'ساعت شروع کار' });
     const checked = checkedIn(slot);
     expect(checked).toHaveLength(1);
     const defaultSlotLabel = (checked[0].closest('label')?.textContent ?? '').replace('✓', '').trim();

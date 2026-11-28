@@ -63,6 +63,7 @@ interface ServerOrderResponse {
 interface ServerTrackResponse {
   serviceTitle: string;
   date: string | null;
+  dateLabel?: string | null;
   timeSlot: string | null;
   cityName: string | null;
   status: string;
@@ -124,7 +125,7 @@ class HttpOrderService implements IOrderService {
       hours: 0,
       selectedAddons: [],
       hasDetergentPackage: false,
-      date: result.date ?? '',
+      date: result.dateLabel ?? result.date ?? '',
       timeSlot: result.timeSlot ?? '',
       cityName: result.cityName ?? '',
       district: '',
@@ -143,6 +144,7 @@ class HttpOrderService implements IOrderService {
       serviceId: orderData.serviceId,
       hours: orderData.hours,
       addonIds: orderData.selectedAddons,
+      ...(orderData.building ? { building: orderData.building } : {}),
       hasDetergentPackage: orderData.hasDetergentPackage,
       // توجه: کد تخفیف در CreateOrderDTO نیست (مبلغ تخفیف از پیش روی مرورگر
       // حساب شده)؛ این حفره شناخته‌شده است — سوار کردن این سرویس باید همراه

@@ -1,3 +1,4 @@
+import { STAIR_SERVICE, buildingOptions, validRates, calculateStaircase } from '../pricing/staircase';
 import { useEffect, useState } from 'react';
 import { getPricingRules, pakshoServiceId, PakshoApiError, requestQuote, type PakshoQuote, type PricingRule } from './pakshoApi';
 import { SOFA_PAKSHO_SERVICE_ID, sofaQuoteInput, type SofaFormValues, type SofaPricingMode } from './sofaQuote';
@@ -32,6 +33,7 @@ export function usePakshoQuote(
   discountCode?: string,
   sofa?: SofaFormValues,
   quoteActive = enabled,
+  building?: QuoteOptions,
 ) {
   const [rules, setRules] = useState<PricingRule[] | null>(null);
   const [rulesError, setRulesError] = useState<unknown>();
@@ -52,16 +54,20 @@ export function usePakshoQuote(
   const isSofa = pakshoId === SOFA_PAKSHO_SERVICE_ID;
   const rule = rules?.find(r => r.serviceId === pakshoId);
   const model = rule?.model;
+  const detergentBookable = (rule?.detergentBookable ?? rule?.detergentAvailable) === true;
   const pricingMode = (rule?.pricingMode ?? null) as SofaPricingMode | null;
 
   const sofaInput = isSofa && sofa ? sofaQuoteInput(pricingMode, sofa) : null;
   const quantity = isSofa ? (sofaInput?.quantity ?? 0) : model === 'fixed' ? 1 : hours;
-  const valid = quoteActive && (isSofa
+  const isStaircase = pakshoId === STAIR_SERVICE;
+  const stairRates = validRates(rule?.staircaseRates) ? rule.staircaseRates : null;
+  const valid = quoteActive && (!isStaircase || (stairRates && calculateStaircase(stairRates, buildingOptions(building)))) && (isSofa
     ? sofaInput !== null
     : (model === 'fixed' || model === 'hourly') && Number.isSafeInteger(quantity) && quantity > 0);
 
   const options: QuoteOptions = {
-    ...(detergent ? { detergent: true } : {}),
+    ...(isStaircase ? buildingOptions(building) : {}),
+    ...(!isStaircase && detergent && detergentBookable ? { detergent: true } : {}),
     ...(isSofa ? (sofaInput?.options ?? {}) : {}),
   };
   const key = valid ? JSON.stringify([serviceId, quantity, options, discountCode]) : '';
@@ -92,8 +98,8 @@ export function usePakshoQuote(
     quantity,
     options,
     model,
+    stairRates,
+    detergentBookable,
     pricingMode: isSofa ? pricingMode : null,
-    // فقط بعد از دریافت قوانین تعرفه مشخص می‌شود؛ تا آن زمان false است تا افزودنی زودتر از موعد نشان داده نشود.
-    detergentAvailable: rule?.detergentAvailable === true,
   };
 }
