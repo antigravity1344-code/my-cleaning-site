@@ -12,6 +12,8 @@
  * هیچ درخواستی نمی‌فرستد و سایت در حالت نمایشی می‌ماند.
  */
 
+import { expectedWebBookingStartAt } from './bookingStart';
+
 const RAW_BASE = (import.meta.env.VITE_PAKSHO_API_BASE as string | undefined) ?? '';
 const API_BASE = RAW_BASE.replace(/\/+$/, '');
 
@@ -204,7 +206,10 @@ export async function createOrder(token: string, input: PakshoOrderInput): Promi
   const data = await call<{ order: PakshoOrderResult }>('/api/orders', {
     method: 'POST',
     token,
-    body: { ...input, serviceId: pakshoServiceId(input.serviceId), options: input.options ?? {}, price: input.confirmedTotal },
+    body: {
+      ...input, serviceId: pakshoServiceId(input.serviceId), options: input.options ?? {}, price: input.confirmedTotal,
+      expectedStartAt: expectedWebBookingStartAt(input.date, input.time),
+    },
   });
   return data.order;
 }
