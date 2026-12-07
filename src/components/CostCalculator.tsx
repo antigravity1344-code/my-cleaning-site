@@ -1,3 +1,4 @@
+import { currencyLabel } from '../services/currencyLabel';
 import React, { useId, useState, useMemo } from 'react';
 import { Calculator, Sparkles, ArrowLeft } from 'lucide-react';
 import { SERVICES_LIST } from '../data/mockData';
@@ -313,7 +314,7 @@ export const CostCalculator: React.FC<CostCalculatorProps> = ({
                     <span className="text-3xl font-black text-emerald-400 font-mono tracking-tight">
                       {total.toLocaleString('fa-IR')}
                     </span>
-                    <span className="text-xs text-white/80">{serverPrice.quote && serverPrice.quote.currencyUnit !== 'toman' ? serverPrice.quote.currencyUnit : 'تومان'}</span>
+                    <span className="text-xs text-white/80">{currencyLabel(serverPrice.quote?.currencyUnit)}</span>
                   </div>}
                   {(Boolean(serverPrice.error) || serverPrice.availabilityMessage) && (
                     <p role="status" className="text-xs text-white/80">{serverPrice.availabilityMessage || quoteErrorText(serverPrice.error)}</p>

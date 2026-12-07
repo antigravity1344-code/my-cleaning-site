@@ -1,3 +1,4 @@
+import { currencyLabel } from '../services/currencyLabel';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import {
   getCustomerOrderActions, PakshoApiError, respondToCustomerCompletion,
@@ -173,14 +174,14 @@ export function CustomerOrderActionsPanel({ code, onStatus }: { code: string; on
       </div>}
       {extension && (extension.canRequest || pendingExtension) && <div className="grid gap-2 rounded-lg bg-slate-50 p-3">
         <p className="font-bold">یک ساعت اضافه</p>
-        <p>هزینهٔ تمدید: {(pendingExtension?.amount ?? extension.rate).toLocaleString('fa-IR')} {details.currencyUnit && details.currencyUnit !== 'toman' ? details.currencyUnit : 'تومان'}</p>
-        <p>جمع با تمدید: {(pendingExtension?.total ?? extension.total + extension.rate).toLocaleString('fa-IR')} {details.currencyUnit && details.currencyUnit !== 'toman' ? details.currencyUnit : 'تومان'}</p>
+        <p>هزینهٔ تمدید: {(pendingExtension?.amount ?? extension.rate).toLocaleString('fa-IR')} {currencyLabel(details.currencyUnit)}</p>
+        <p>جمع با تمدید: {(pendingExtension?.total ?? extension.total + extension.rate).toLocaleString('fa-IR')} {currencyLabel(details.currencyUnit)}</p>
         {pendingExtension ? <p>در انتظار پاسخ متخصص</p> : <button type="button" className={primaryButton} disabled={busy} onClick={requestExtension}>درخواست یک ساعت اضافه</button>}
         {!pendingExtension && extension.lastStatus === "denied" && <p>متخصص تمدید قبلی را نپذیرفت.</p>}
         {!pendingExtension && extension.lastStatus === "approved" && <p>متخصص تمدید قبلی را پذیرفت.</p>}
       </div>}
       {completion && <div className="grid gap-2 rounded-lg bg-slate-50 p-3">
-        <p className="font-bold">مبلغ نهایی: {completion.finalAmount.toLocaleString('fa-IR')} {details.currencyUnit && details.currencyUnit !== 'toman' ? details.currencyUnit : 'تومان'}</p>
+        <p className="font-bold">مبلغ نهایی: {completion.finalAmount.toLocaleString('fa-IR')} {currencyLabel(details.currencyUnit)}</p>
         {completion.actualHours !== null && <p>ساعات واقعی: {completion.actualHours.toLocaleString('fa-IR')}</p>}
         <p>{completionLabels[completion.status]}</p>
         {canAnswerCompletion && <div className="flex flex-wrap gap-2">

@@ -1,3 +1,4 @@
+import { currencyLabel } from '../services/currencyLabel';
 import React, { useState, useEffect, useMemo, useId, useRef } from 'react';
 import {
   X, Check, ArrowLeft, ArrowRight,
@@ -872,7 +873,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
               <span className="font-mono">+{line.amount.toLocaleString('fa-IR')} ت</span>
             </div>
           ))}
-          {!!serverQuote?.extraHourlyRate && <p className="text-xs text-slate-600">هر ساعت اضافه با تأیید شما: {serverQuote.extraHourlyRate.toLocaleString('fa-IR')} {serverQuote.currencyUnit === 'toman' ? 'تومان' : serverQuote.currencyUnit}</p>}
+          {!!serverQuote?.extraHourlyRate && <p className="text-xs text-slate-600">هر ساعت اضافه با تأیید شما: {serverQuote.extraHourlyRate.toLocaleString('fa-IR')} {currencyLabel(serverQuote.currencyUnit)}</p>}
           {pakshoMode && serverQuote?.discounts.map((line) => (
             <div key={`d-${line.id}`} className="flex justify-between text-emerald-600 font-bold border-t border-slate-200 pt-2">
               <span>{line.id.startsWith('promo:') ? 'کد تخفیف' : 'تخفیف تعرفه'}:</span>
@@ -887,7 +888,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
           <div className="flex items-baseline gap-1">
             {pakshoMode && !serverQuote ? <span className="text-xs text-slate-600">{QUOTE_PENDING_TEXT}</span> : <>
               <span className="text-2xl font-black text-emerald-600 font-mono">{totalPrice.toLocaleString('fa-IR')}</span>
-              <span className="text-xs text-slate-600">{serverQuote && serverQuote.currencyUnit !== 'toman' ? serverQuote.currencyUnit : 'تومان'}</span>
+              <span className="text-xs text-slate-600">{currencyLabel(serverQuote?.currencyUnit)}</span>
             </>}
           </div>
           </div>
