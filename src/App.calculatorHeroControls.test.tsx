@@ -142,3 +142,22 @@ describe('فرم سریع بالای صفحه', () => {
     expect((within(bookingGender).getByRole('radio', { name: 'نظافتچی آقا' }) as HTMLInputElement).checked).toBe(true);
   });
 });
+
+it('عنوان اصلی فقط روی نمایشگر بزرگ درشت‌تر و وسط‌چین می‌شود', () => {
+  render(<App />);
+  const title = screen.getByRole('heading', { level: 1, name: /آشنایی با خدمات نظافت/ });
+  expect(title.classList.contains('text-[clamp(1.25rem,5.6vw,1.75rem)]')).toBe(true);
+  expect(title.classList.contains('sm:text-3xl')).toBe(true);
+  expect(title.classList.contains('lg:text-center')).toBe(true);
+  expect(title.classList.contains('lg:text-5xl')).toBe(true);
+  expect(title.classList.contains('text-5xl')).toBe(false);
+  const columns = title.closest('section')?.querySelector('[class~="lg:grid-cols-12"]');
+  expect(columns?.classList.contains('items-center')).toBe(true);
+  expect(columns?.classList.contains('lg:items-start')).toBe(true);
+  const badgeText = screen.getByText(/سامانه خدمات نظافت منزل و محل کار/);
+  expect(badgeText.classList.contains('lg:-translate-y-[2px]')).toBe(true);
+  const badge = badgeText.parentElement;
+  for (const name of ['inline-flex', 'text-xs', 'sm:text-sm', 'lg:mx-auto', 'lg:w-fit', 'lg:text-[1.35rem]']) {
+    expect(badge?.classList.contains(name)).toBe(true);
+  }
+});

@@ -55,19 +55,19 @@ export const Hero: React.FC<HeroProps> = ({
       <div className="absolute bottom-10 left-10 -z-10 w-80 h-80 bg-teal-300/20 rounded-full blur-3xl pointer-events-none" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 items-center gap-7 sm:gap-9 lg:grid-cols-12 lg:gap-12">
+        <div className="grid grid-cols-1 items-center gap-7 sm:gap-9 lg:grid-cols-12 lg:items-start lg:gap-12">
           
           {/* Left Column: Value Proposition & Highlights */}
           <div className="min-w-0 space-y-4 text-center sm:space-y-6 lg:col-span-7 lg:text-start">
             
             {/* Trust Pill */}
-            <div className="inline-flex max-w-full items-center justify-center gap-2 bg-emerald-100/80 border border-emerald-200 px-3.5 py-1.5 rounded-full text-emerald-900 text-xs sm:text-sm font-bold shadow-xs">
+            <div className="inline-flex max-w-full items-center justify-center gap-2 bg-emerald-100/80 border border-emerald-200 px-3.5 py-1.5 rounded-full text-emerald-900 text-xs sm:text-sm font-bold shadow-xs lg:mx-auto lg:flex lg:w-fit lg:px-4 lg:py-2 lg:text-[1.35rem]">
               <Sparkles className="size-4 shrink-0 text-emerald-600 animate-spin" />
-              <span>{DEMO_MODE ? 'نسخه آزمایشی سامانه خدمات نظافت منزل و محل کار' : 'سامانه خدمات نظافت منزل و محل کار'}</span>
+              <span className="lg:-translate-y-[2px]">{DEMO_MODE ? 'نسخه آزمایشی سامانه خدمات نظافت منزل و محل کار' : 'سامانه خدمات نظافت منزل و محل کار'}</span>
             </div>
 
             {/* Main Headline */}
-            <h1 className="text-[clamp(1.25rem,5.6vw,1.75rem)] text-balance font-black leading-[1.4] text-slate-900 sm:text-3xl lg:text-4xl">
+            <h1 className="text-[clamp(1.25rem,5.6vw,1.75rem)] text-balance font-black leading-[1.4] text-slate-900 sm:text-3xl lg:text-center lg:text-5xl lg:leading-tight">
               <span className="block">آشنایی با خدمات نظافت</span>
               <span className="block text-emerald-700">
                 از{' '}
