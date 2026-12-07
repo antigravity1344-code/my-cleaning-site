@@ -154,10 +154,26 @@ it('عنوان اصلی فقط روی نمایشگر بزرگ درشت‌تر و
   const columns = title.closest('section')?.querySelector('[class~="lg:grid-cols-12"]');
   expect(columns?.classList.contains('items-center')).toBe(true);
   expect(columns?.classList.contains('lg:items-start')).toBe(true);
+  expect(title.parentElement?.classList.contains('lg:self-stretch')).toBe(true);
+  expect(title.parentElement?.classList.contains('lg:justify-between')).toBe(true);
+  expect(title.parentElement?.classList.contains('space-y-4')).toBe(true);
   const badgeText = screen.getByText(/سامانه خدمات نظافت منزل و محل کار/);
   expect(badgeText.classList.contains('lg:-translate-y-[2px]')).toBe(true);
   const badge = badgeText.parentElement;
   for (const name of ['inline-flex', 'text-xs', 'sm:text-sm', 'lg:mx-auto', 'lg:w-fit', 'lg:text-[1.35rem]']) {
     expect(badge?.classList.contains(name)).toBe(true);
   }
+});
+
+it('کارت رزرو فقط در دسکتاپ فشرده است و ترتیب و دسترسی کنترل‌ها حفظ می‌شود', () => {
+  render(<App />);
+  const city = screen.getByLabelText('انتخاب شهر');
+  const service = screen.getByLabelText('نوع خدمت نظافت');
+  const pair = city.parentElement?.parentElement;
+  expect(pair).toBe(service.parentElement?.parentElement);
+  expect(pair?.classList.contains('space-y-4')).toBe(true);
+  expect(pair?.classList.contains('lg:grid')).toBe(true);
+  expect(pair?.classList.contains('lg:space-y-0')).toBe(true);
+  expect(pair?.closest('form')?.classList.contains('lg:space-y-3')).toBe(true);
+  expect(pair?.closest('section')?.classList.contains('lg:pb-14')).toBe(true);
 });

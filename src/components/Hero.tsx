@@ -49,7 +49,7 @@ export const Hero: React.FC<HeroProps> = ({
   };
 
   return (
-    <section className="relative overflow-hidden bg-gradient-to-b from-emerald-900/5 via-teal-900/5 to-slate-50 pt-6 pb-10 sm:pt-8 sm:pb-16 lg:pt-14 lg:pb-24">
+    <section className="relative overflow-hidden bg-gradient-to-b from-emerald-900/5 via-teal-900/5 to-slate-50 pt-6 pb-10 sm:pt-8 sm:pb-16 lg:pt-14 lg:pb-14">
       {/* Decorative background blurs */}
       <div className="absolute top-0 right-1/4 -z-10 w-96 h-96 bg-emerald-300/20 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute bottom-10 left-10 -z-10 w-80 h-80 bg-teal-300/20 rounded-full blur-3xl pointer-events-none" />
@@ -58,7 +58,7 @@ export const Hero: React.FC<HeroProps> = ({
         <div className="grid grid-cols-1 items-center gap-7 sm:gap-9 lg:grid-cols-12 lg:items-start lg:gap-12">
           
           {/* Left Column: Value Proposition & Highlights */}
-          <div className="min-w-0 space-y-4 text-center sm:space-y-6 lg:col-span-7 lg:text-start">
+          <div className="min-w-0 space-y-4 text-center sm:space-y-6 lg:col-span-7 lg:flex lg:flex-col lg:self-stretch lg:justify-between lg:gap-4 lg:space-y-0 lg:text-start">
             
             {/* Trust Pill */}
             <div className="inline-flex max-w-full items-center justify-center gap-2 bg-emerald-100/80 border border-emerald-200 px-3.5 py-1.5 rounded-full text-emerald-900 text-xs sm:text-sm font-bold shadow-xs lg:mx-auto lg:flex lg:w-fit lg:px-4 lg:py-2 lg:text-[1.35rem]">
@@ -88,7 +88,7 @@ export const Hero: React.FC<HeroProps> = ({
             </h1>
 
             {/* Sub-headline */}
-            <p className="mx-auto max-w-2xl text-pretty text-sm leading-relaxed text-slate-600 sm:text-base lg:mx-0 lg:text-lg">
+            <p className="mx-auto max-w-2xl text-pretty text-sm leading-relaxed text-slate-600 sm:text-base lg:mx-0 lg:text-xl">
               {DEMO_MODE
                 ? 'این نسخه برای نمایش جریان رزرو ساخته شده است؛ هیچ درخواست واقعی ثبت نمی‌شود، متخصصی اعزام نمی‌شود و مبلغی دریافت نمی‌گردد. قیمت‌های نمایش‌داده‌شده پیشنهادی و آزمایشی هستند.'
                 : 'قیمت را سرور پاکشو حساب می‌کند. پس از ثبت، هماهنگی تلفنی است و تخصیص متخصص از پنل پاکشو انجام می‌شود.'}
@@ -98,7 +98,7 @@ export const Hero: React.FC<HeroProps> = ({
 
             {/* Reassurance Grid */}
             <div className="grid grid-cols-1 gap-2 pt-2 text-start min-[400px]:grid-cols-2 sm:grid-cols-3 sm:gap-3">
-              <div className="flex items-center gap-2.5 p-3 rounded-xl bg-white border border-slate-200/80 shadow-xs">
+              <div className="flex items-center gap-2.5 p-3 lg:py-4 rounded-xl bg-white border border-slate-200/80 shadow-xs">
                 <div className="w-9 h-9 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
                   <ShieldCheck className="w-5 h-5" />
                 </div>
@@ -108,7 +108,7 @@ export const Hero: React.FC<HeroProps> = ({
                 </div>
               </div>
 
-              <div className="flex items-center gap-2.5 p-3 rounded-xl bg-white border border-slate-200/80 shadow-xs">
+              <div className="flex items-center gap-2.5 p-3 lg:py-4 rounded-xl bg-white border border-slate-200/80 shadow-xs">
                 <div className="w-9 h-9 rounded-lg bg-teal-50 text-teal-600 flex items-center justify-center shrink-0">
                   <Star className="w-5 h-5 text-amber-500 fill-amber-400" />
                 </div>
@@ -118,7 +118,7 @@ export const Hero: React.FC<HeroProps> = ({
                 </div>
               </div>
 
-              <div className="flex items-center gap-2.5 p-3 rounded-xl bg-white border border-slate-200/80 shadow-xs min-[400px]:col-span-2 sm:col-span-1">
+              <div className="flex items-center gap-2.5 p-3 lg:py-4 rounded-xl bg-white border border-slate-200/80 shadow-xs min-[400px]:col-span-2 sm:col-span-1">
                 <div className="w-9 h-9 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
                   <Clock className="w-5 h-5" />
                 </div>
@@ -130,7 +130,7 @@ export const Hero: React.FC<HeroProps> = ({
             </div>
 
             {/* Smart Consultant Banner */}
-            <div className="flex flex-col items-center justify-between gap-3 p-4 sm:flex-row sm:text-start rounded-2xl bg-gradient-to-r from-teal-800 to-slate-900 text-white shadow-md">
+            <div className="flex flex-col items-center justify-between gap-3 p-4 sm:flex-row sm:text-start lg:p-5 rounded-2xl bg-gradient-to-r from-teal-800 to-slate-900 text-white shadow-md">
               <div className="space-y-1">
                 <p className="flex items-center justify-center gap-2 text-sm font-bold sm:justify-start sm:text-base">
                   <Sparkles className="size-4 shrink-0 text-amber-300" />
@@ -154,10 +154,10 @@ export const Hero: React.FC<HeroProps> = ({
 
           {/* Right Column: Interactive Quick Booking Widget */}
           <div className="min-w-0 lg:col-span-5">
-            <div className="bg-white rounded-3xl p-4 sm:p-8 shadow-xl border border-slate-200/80 relative">
+            <div className="bg-white rounded-3xl p-4 sm:p-8 lg:p-6 shadow-xl border border-slate-200/80 relative">
               
               {/* Card Header */}
-              <div className="flex items-center justify-between gap-3 pb-5 border-b border-slate-100">
+              <div className="flex items-center justify-between gap-3 pb-5 lg:pb-3 border-b border-slate-100">
                 <div>
                   <h3 className="text-xl font-black text-slate-900">
                     استعلام قیمت و رزرو فوری
@@ -172,50 +172,52 @@ export const Hero: React.FC<HeroProps> = ({
               </div>
 
               {/* Booking Form */}
-              <form onSubmit={handleSubmit} className="mt-5 space-y-4">
+              <form onSubmit={handleSubmit} className="mt-5 space-y-4 lg:mt-3 lg:space-y-3">
                 
-                {/* City selection */}
-                <div>
-                  <label htmlFor={`${fieldId}-city`} className="block text-xs font-bold text-slate-700 mb-1.5 flex items-center gap-1">
-                    <MapPin aria-hidden="true" className="w-3.5 h-3.5 text-emerald-600" />
-                    انتخاب شهر
-                  </label>
-                  <select
-                    id={`${fieldId}-city`}
-                    value={selectedCity}
-                    onChange={(e) => setSelectedCity(e.target.value)}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl py-2.5 px-3 text-sm font-medium text-slate-800 focus:outline-hidden focus:ring-2 focus:ring-emerald-500 focus:bg-white transition-all"
-                  >
-                    {CITIES_DATA.map(c => (
-                      <option key={c.name} value={c.name}>{c.name}</option>
-                    ))}
-                  </select>
-                </div>
+                <div className="space-y-4 lg:grid lg:grid-cols-[minmax(6.5rem,0.75fr)_minmax(0,1.25fr)] lg:gap-3 lg:space-y-0">
+                  {/* City selection */}
+                  <div className="min-w-0">
+                    <label htmlFor={`${fieldId}-city`} className="block text-xs font-bold text-slate-700 mb-1.5 flex items-center gap-1">
+                      <MapPin aria-hidden="true" className="w-3.5 h-3.5 text-emerald-600" />
+                      انتخاب شهر
+                    </label>
+                    <select
+                      id={`${fieldId}-city`}
+                      value={selectedCity}
+                      onChange={(e) => setSelectedCity(e.target.value)}
+                      className="w-full bg-slate-50 border border-slate-200 rounded-xl py-2.5 px-3 text-sm font-medium text-slate-800 focus:outline-hidden focus:ring-2 focus:ring-emerald-500 focus:bg-white transition-all"
+                    >
+                      {CITIES_DATA.map(c => (
+                        <option key={c.name} value={c.name}>{c.name}</option>
+                      ))}
+                    </select>
+                  </div>
 
-                {/* Service Selection */}
-                <div>
-                  <label htmlFor={`${fieldId}-service`} className="block text-xs font-bold text-slate-700 mb-1.5">
-                    نوع خدمت نظافت
-                  </label>
-                  <select
-                    id={`${fieldId}-service`}
-                    value={selectedService}
-                    onChange={(e) => {
-                      const newService = e.target.value as ServiceType;
-                      setSelectedService(newService);
-                      const s = SERVICES_LIST.find(x => x.id === newService);
-                      if (s && selectedHours < s.minHours) {
-                        setSelectedHours(s.minHours);
-                      }
-                    }}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl py-2.5 px-3 text-sm font-medium text-slate-800 focus:outline-hidden focus:ring-2 focus:ring-emerald-500 focus:bg-white transition-all"
-                  >
-                    {SERVICES_LIST.map(s => (
-                      <option key={s.id} value={s.id}>
-                        {s.title}
-                      </option>
-                    ))}
-                  </select>
+                  {/* Service Selection */}
+                  <div className="min-w-0">
+                    <label htmlFor={`${fieldId}-service`} className="block text-xs font-bold text-slate-700 mb-1.5">
+                      نوع خدمت نظافت
+                    </label>
+                    <select
+                      id={`${fieldId}-service`}
+                      value={selectedService}
+                      onChange={(e) => {
+                        const newService = e.target.value as ServiceType;
+                        setSelectedService(newService);
+                        const s = SERVICES_LIST.find(x => x.id === newService);
+                        if (s && selectedHours < s.minHours) {
+                          setSelectedHours(s.minHours);
+                        }
+                      }}
+                      className="w-full bg-slate-50 border border-slate-200 rounded-xl py-2.5 px-3 text-sm font-medium text-slate-800 focus:outline-hidden focus:ring-2 focus:ring-emerald-500 focus:bg-white transition-all"
+                    >
+                      {SERVICES_LIST.map(s => (
+                        <option key={s.id} value={s.id}>
+                          {s.title}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
                 </div>
 
                 {/* Cleaner Gender */}
@@ -274,7 +276,7 @@ export const Hero: React.FC<HeroProps> = ({
                 </div>}
 
                 {/* Price Display Box */}
-                <div className="p-4 rounded-2xl bg-gradient-to-br from-slate-900 to-slate-800 text-white flex items-center justify-between shadow-inner">
+                <div className="p-4 lg:p-3 rounded-2xl bg-gradient-to-br from-slate-900 to-slate-800 text-white flex items-center justify-between shadow-inner">
                   <div>
                     <span className="text-sm font-bold">مشاهده قیمت</span>
                     <span className="text-xs text-white/65 block">قیمت پس از انتخاب جزئیات نمایش داده می‌شود</span>
