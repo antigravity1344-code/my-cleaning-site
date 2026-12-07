@@ -28,6 +28,10 @@ const openBooking = (): HTMLElement => {
 };
 
 const nextStep = (dialog: HTMLElement): void => {
+  const time = within(dialog).queryByRole('radiogroup', { name: 'ساعت شروع کار' });
+  if (time && !within(time).getAllByRole('radio').some((radio) => (radio as HTMLInputElement).checked)) {
+    fireEvent.click(within(time).getByRole('radio', { name: '۰۸:۰۰' }));
+  }
   fireEvent.click(within(dialog).getByRole('button', { name: /مرحله بعد/ }));
 };
 
@@ -112,9 +116,10 @@ describe('مرحله ۱ — نوع خدمت، ساعت، جنسیت، خدمات
     const cleaner = within(dialog).getByRole('radiogroup', { name: 'انتخاب متخصص (فهرست نمونه):' });
 
     expect(within(day).getAllByRole('radio')).toHaveLength(5);
-    expect(within(slot).getAllByRole('radio')).toHaveLength(3);
-    expect(within(slot).getByRole('radio', { name: '۰۸:۳۰' })).toBeTruthy();
-    expect(within(slot).getByRole('radio', { name: '۱۲:۳۰' })).toBeTruthy();
+    expect(within(slot).getAllByRole('radio')).toHaveLength(8);
+    for (const time of ['۰۸:۰۰', '۰۹:۰۰', '۱۰:۰۰', '۱۱:۰۰', '۱۴:۰۰', '۱۵:۰۰', '۱۶:۰۰', '۱۷:۰۰']) {
+      expect(within(slot).getByRole('radio', { name: time })).toBeTruthy();
+    }
     expect(within(cleaner).getAllByRole('radio')).toHaveLength(4);
     expect(cleaner.getAttribute('aria-describedby')).toBeTruthy();
 
@@ -122,7 +127,7 @@ describe('مرحله ۱ — نوع خدمت، ساعت، جنسیت، خدمات
       expect(checkedIn(group)).toHaveLength(1);
     }
 
-    const evening = within(slot).getByRole('radio', { name: '۱۶:۳۰' });
+    const evening = within(slot).getByRole('radio', { name: '۱۶:۰۰' });
     fireEvent.click(evening);
     expect(checkedIn(slot)).toEqual([evening]);
 
@@ -132,14 +137,21 @@ describe('مرحله ۱ — نوع خدمت، ساعت، جنسیت، خدمات
   });
 });
 
-describe('بازه‌ی زمانی پیش‌فرض', () => {
-  it('بازه‌ی پیش‌فرض یکی از گزینه‌های فرم است، انتخاب‌شده دیده می‌شود و همان در سفارش ثبت می‌شود', async () => {
+describe('انتخاب صریح ساعت شروع', () => {
+  it('بدون انتخاب ساعت پیش نمی‌رود، با تغییر روز پاک می‌شود و فقط ساعت انتخاب‌شده ثبت می‌شود', async () => {
     const dialog = openBooking();
     nextStep(dialog);
     const slot = within(dialog).getByRole('radiogroup', { name: 'ساعت شروع کار' });
-    const checked = checkedIn(slot);
-    expect(checked).toHaveLength(1);
-    const defaultSlotLabel = (checked[0].closest('label')?.textContent ?? '').replace('✓', '').trim();
+    expect(checkedIn(slot)).toHaveLength(0);
+    fireEvent.click(within(dialog).getByRole('button', { name: /مرحله بعد/ }));
+    expect(within(dialog).getByText('ساعت شروع کار را انتخاب کنید.')).toBeTruthy();
+    expect(within(dialog).queryByLabelText(/آدرس دقیق/)).toBeNull();
+    fireEvent.click(within(slot).getByRole('radio', { name: '۰۹:۰۰' }));
+    const days = within(dialog).getByRole('radiogroup', { name: 'روز مراجعه نیروی خدماتی:' });
+    const anotherDay = within(days).getAllByRole('radio').find((radio) => !(radio as HTMLInputElement).checked)!;
+    fireEvent.click(anotherDay);
+    expect(checkedIn(slot)).toHaveLength(0);
+    fireEvent.click(within(slot).getByRole('radio', { name: '۱۷:۰۰' }));
 
     nextStep(dialog);
     fillContactAndContinue(dialog);
@@ -148,7 +160,7 @@ describe('بازه‌ی زمانی پیش‌فرض', () => {
 
     const stored = JSON.parse(localStorage.getItem('paksho_demo_orders_v2') ?? '[]') as Array<{ timeSlot: string }>;
     expect(stored).toHaveLength(1);
-    expect(stored[0].timeSlot).toBe(defaultSlotLabel);
+    expect(stored[0].timeSlot).toBe('۱۷:۰۰');
   });
 });
 

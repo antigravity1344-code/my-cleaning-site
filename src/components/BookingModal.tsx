@@ -29,8 +29,8 @@ import { DEMO_COPY, ONLINE_PAYMENT_AVAILABLE, CLEANER_ASSIGNMENT_AVAILABLE } fro
 import { useDialogA11y } from '../hooks/useDialogA11y';
 import { ChoiceCard } from './ChoiceCard';
 
-/** ساعت شروع کار در قالب ۲۴ساعته. */
-const TIME_SLOTS = ['۰۸:۳۰', '۱۲:۳۰', '۱۶:۳۰'];
+/** همسان با BOOKING_START_SLOTS در فرم رزرو اپ پاکشو؛ انتخاب پیش‌فرض ندارد. */
+const TIME_SLOTS = ['۰۸:۰۰', '۰۹:۰۰', '۱۰:۰۰', '۱۱:۰۰', '۱۴:۰۰', '۱۵:۰۰', '۱۶:۰۰', '۱۷:۰۰'] as const;
 
 import { StaircaseWebForm } from './StaircaseWebForm';
 import { buildingOptions, DEFAULT_RATES, calculateStaircase, RATE_LABELS } from '../pricing/staircase';
@@ -82,7 +82,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
   // Date & Time & Cleaner
   const [dates, setDates] = useState(() => bookingDates());
   const [selectedDate, setSelectedDate] = useState(dates[0].id);
-  const [selectedTimeSlot, setSelectedTimeSlot] = useState<string>(TIME_SLOTS[0]);
+  const [selectedTimeSlot, setSelectedTimeSlot] = useState<string>('');
   const [selectedCleanerId, setSelectedCleanerId] = useState<string>('auto');
 
   // Address & Contact
@@ -162,7 +162,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
       const nextDates = bookingDates();
       setDates(nextDates);
       setSelectedDate(nextDates[0].id);
-      setSelectedTimeSlot(TIME_SLOTS[0]);
+      setSelectedTimeSlot('');
       setSelectedCleanerId('auto');
       setAddress('');
       setUnit('');
@@ -294,6 +294,10 @@ export const BookingModal: React.FC<BookingModalProps> = ({
   const handleNextStep = () => {
     if (currentStep === 1 && isStairs && !stairPreview) {
       setFormError('تعرفه و تعدادهای ساختمان را بررسی کنید.');
+      return;
+    }
+    if (currentStep === 2 && !selectedTimeSlot) {
+      setFormError('ساعت شروع کار را انتخاب کنید.');
       return;
     }
     if (currentStep === 3 && !validateStep3()) return;
@@ -649,7 +653,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                 type="radio"
                 name={`${fieldId}-date`}
                 checked={selectedDate === d.id}
-                onChange={() => setSelectedDate(d.id)}
+                onChange={() => { setSelectedDate(d.id); setSelectedTimeSlot(''); setFormError(''); }}
                 className={`block p-3 text-right rounded-2xl border transition-all ${
                   selectedDate === d.id ? 'bg-emerald-50 border-emerald-600 shadow-xs' : 'bg-white border-slate-200 hover:bg-slate-50'
                 }`}
@@ -662,14 +666,15 @@ export const BookingModal: React.FC<BookingModalProps> = ({
         </div>
         <div>
           <span id={`${fieldId}-slot`} className="block text-xs font-bold text-slate-700 mb-2">ساعت شروع کار</span>
-          <div role="radiogroup" aria-labelledby={`${fieldId}-slot`} className="space-y-2">
+          {formError && <p id={fieldId + '-slot-error'} role="alert" className="mb-2 text-sm text-rose-700">{formError}</p>}
+          <div role="radiogroup" aria-labelledby={`${fieldId}-slot`} aria-required="true" aria-describedby={formError ? fieldId + '-slot-error' : undefined} className="grid grid-cols-2 sm:grid-cols-4 gap-2">
             {TIME_SLOTS.map((slot) => (
               <ChoiceCard
                 key={slot}
                 type="radio"
                 name={`${fieldId}-slot`}
                 checked={selectedTimeSlot === slot}
-                onChange={() => setSelectedTimeSlot(slot)}
+                onChange={() => { setSelectedTimeSlot(slot); setFormError(''); }}
                 className={`p-3 rounded-2xl border transition-all flex items-center justify-between ${
                   selectedTimeSlot === slot ? 'bg-emerald-50 border-emerald-600 shadow-xs' : 'bg-white border-slate-200 hover:bg-slate-50'
                 }`}

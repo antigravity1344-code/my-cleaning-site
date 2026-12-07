@@ -55,6 +55,7 @@ const readInvoiceTotal = (container: HTMLElement): string => {
 /** کاربر را تا مرحله فاکتور پیش می‌برد (تکمیل اطلاعات تماس الزامی). */
 const goToInvoiceStep = (): void => {
   for (let step = 0; step < 3; step += 1) {
+    if (step === 1) fireEvent.click(screen.getByRole('radio', { name: '۰۸:۰۰' }));
     fireEvent.click(screen.getByRole('button', { name: /مرحله بعد/ }));
   }
   fireEvent.change(screen.getByPlaceholderText('مثال: سارا محمدی'), {

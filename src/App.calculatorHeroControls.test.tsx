@@ -120,6 +120,7 @@ describe('فرم سریع بالای صفحه', () => {
     expect((within(booking).getByRole('slider', { name: 'تعداد ساعت کار نیرو:' }) as HTMLInputElement).value).toBe('8');
 
     fireEvent.click(within(booking).getByRole('button', { name: /مرحله بعد/ }));
+    fireEvent.click(within(booking).getByRole('radio', { name: '۰۸:۰۰' }));
     fireEvent.click(within(booking).getByRole('button', { name: /مرحله بعد/ }));
     expect((within(booking).getByLabelText(/^شهر:$/) as HTMLSelectElement).value).toBe('اصفهان');
   });

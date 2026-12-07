@@ -54,6 +54,7 @@ const readInvoiceTotal = (): string => {
 const goToInvoiceStep = (): void => {
   const modal = getBookingModal();
   for (let step = 0; step < 3; step += 1) {
+    if (step === 1) fireEvent.click(screen.getByRole('radio', { name: '۰۸:۰۰' }));
     fireEvent.click(within(modal, /مرحله بعد/));
   }
   fireEvent.change(screen.getByPlaceholderText('مثال: سارا محمدی'), {

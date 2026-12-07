@@ -63,6 +63,7 @@ const createDemoOrderThroughApp = (): void => {
 
   const modal = document.querySelector('div.fixed.inset-0.z-50') as HTMLElement;
   for (let step = 0; step < 3; step += 1) {
+    if (step === 1) fireEvent.click(screen.getByRole('radio', { name: '۰۸:۰۰' }));
     fireEvent.click(
       Array.from(modal.querySelectorAll('button')).find((item) => /مرحله بعد/.test(item.textContent ?? ''))!,
     );
