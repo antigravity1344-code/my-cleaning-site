@@ -149,12 +149,19 @@ describe('انتخاب صریح ساعت شروع', () => {
     fireEvent.click(within(slot).getByRole('radio', { name: '۰۹:۰۰' }));
     const days = within(dialog).getByRole('radiogroup', { name: 'روز مراجعه نیروی خدماتی:' });
     const anotherDay = within(days).getAllByRole('radio').find((radio) => !(radio as HTMLInputElement).checked)!;
+    const selectedDayLabel = Array.from(anotherDay.closest('label')?.querySelectorAll('span') ?? [])
+      .map((part) => part.textContent?.trim()).filter(Boolean).join(' ');
+    expect(selectedDayLabel).not.toBe('');
     fireEvent.click(anotherDay);
     expect(checkedIn(slot)).toHaveLength(0);
     fireEvent.click(within(slot).getByRole('radio', { name: '۱۷:۰۰' }));
 
     nextStep(dialog);
     fillContactAndContinue(dialog);
+    const visit = within(dialog).getByLabelText('زمان مراجعه');
+    expect(within(visit).getByText(selectedDayLabel)).toBeTruthy();
+    expect(within(visit).getByText('۱۷:۰۰')).toBeTruthy();
+    expect(localStorage.getItem('paksho_demo_orders_v2')).toBeNull();
     fireEvent.click(within(dialog).getByRole('button', { name: /تایید نهایی و ثبت سفارش/ }));
     await within(dialog).findByRole('button', { name: 'کپی کد پیگیری' });
 

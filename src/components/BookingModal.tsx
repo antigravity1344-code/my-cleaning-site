@@ -837,6 +837,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
     </div>
   );
 
+  const selectedAppointmentDate = dates.find((date) => date.id === selectedDate);
   const renderStep4 = () => (
     <div className="space-y-6 text-right">
       <div className="bg-slate-50 border border-slate-200 rounded-3xl p-5 space-y-3.5">
@@ -847,6 +848,18 @@ export const BookingModal: React.FC<BookingModalProps> = ({
           </span>
           <DemoBadge />
         </div>
+        {selectedAppointmentDate && selectedTimeSlot && (
+          <dl aria-label="زمان مراجعه" className="space-y-2 rounded-xl border border-slate-200 bg-white p-3 text-xs text-slate-700">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+              <dt className="font-bold">تاریخ مراجعه</dt>
+              <dd>{selectedAppointmentDate.weekday} {selectedAppointmentDate.date}</dd>
+            </div>
+            <div className="flex items-center justify-between gap-3">
+              <dt className="font-bold">ساعت شروع کار</dt>
+              <dd className="font-bold text-slate-900"><bdi dir="ltr">{selectedTimeSlot}</bdi></dd>
+            </div>
+          </dl>
+        )}
         <div className="space-y-2 text-xs text-slate-700">
           <div className="flex justify-between">
             <span>{isStairs ? currentService.title : isSofa ? `${currentService.title} (${sofaMattresses.toLocaleString('fa-IR')} عدد):` : `${currentService.title} (${hours} ساعت):`}</span>
